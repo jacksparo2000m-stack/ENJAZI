@@ -252,7 +252,16 @@ test('notepad create and cancel handlers preserve safe save behavior', () => {
   assert.match(html, /nn: *\(\)=>openNoteSheet\(\)/);
 
   // Cancel closes the form without saving.
-  assert.match(html, /nclose: *\(\)=>\{ND=null;\$\('#sh'\)\.hidden=1\}/);
+  const closeStart=html.indexOf('nclose:async()=>{');
+const closeEnd=html.indexOf('ndel:async()=>',closeStart);
+const closeHandler=html.slice(closeStart,closeEnd);
+
+assert.ok(closeStart>=0 && closeEnd>closeStart);
+assert.match(closeHandler,/clearTimeout\(noteAutosaveTimer\)/);
+assert.match(closeHandler,/const ok=await save\(false\)/);
+assert.match(closeHandler,/if\(ok&&token===noteAutosaveToken\)/);
+assert.match(closeHandler,/ND=null;[\s\S]*?\$\('#sh'\)\.hidden=1/);
+  
 
   // Saving validates the title and content limits.
   assert.match(html, /if\(!title\)return toast/);
