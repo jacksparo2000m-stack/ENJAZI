@@ -528,9 +528,80 @@ const toast=m=>{const t=$('#ts');t.textContent=m;t.hidden=0;setTimeout(()=>t.hid
 function clock(){const e=$('#clk');if(e)e.textContent=new Date().toLocaleString(loc(),{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})}
 function recoveryView(){const raw=BOOT_RAW===null?'':BOOT_RAW;return `<h1>⚠ ${T('حماية البيانات','Data protection')}</h1><div class="card"><b>${T('لم نتمكن من تحميل بياناتك بأمان','Your saved data could not be loaded safely')}</b><p class="mu" style="margin-top:8px">${E(BOOT_ERROR||'تعذر التحقق من بنية البيانات أو ترحيلها.')}</p><p style="margin-top:10px">${T('التطبيق متوقف مؤقتًا عن التعديل حتى لا يستبدل بياناتك ببيانات فارغة. صدّر النسخة الخام أولًا، أو أعد المحاولة.','Editing is paused so the app cannot overwrite your data with an empty state. Export the raw data first, or retry.')}</p></div><button class="btn w" data-recovery="export" ${raw?'':'disabled'}>${T('تصدير البيانات الخام','Export raw data')}</button><button class="btn o w" data-recovery="import">${T('استيراد نسخة احتياطية سليمة','Import a valid backup')}</button><button class="btn o w" data-recovery="restore">${T('البحث عن نسخة حماية محفوظة واسترجاعها','Find and restore a protected snapshot')}</button><button class="btn o w" data-recovery="retry">${T('إعادة المحاولة','Retry')}</button>${BOOT_RAW!==null?`<button class="btn o w" data-recovery="reset">${T('بدء جديد بعد حفظ نسخة من البيانات القديمة','Start fresh after preserving old data')}</button>`:`<button class="btn w" data-recovery="start" ${BOOT_READ_FAILED?'disabled':''}>${T('بدء استخدام جديد (لا توجد بيانات محلية مقروءة)','Start fresh (no readable local data)')}</button>`}`;}
 
- let ND=null;
+
+let ND=null;
 let noteQuery='';
 let noteSubjectFilter='';
+
+let noteAutosaveTimer=null;
+let noteAutosaveToken=0;
+
+function scheduleNoteAutosave(){
+ if(!ND)return;
+
+ const noteId=ND.id;
+ const token=++noteAutosaveToken;
+
+ clearTimeout(noteAutosaveTimer);
+
+ const status=$('#noteSaveStatus');
+ if(status)status.textContent=T('سيتم الحفظ تلقائيًا بعد التوقف عن الكتابة','Will autosave after you stop typing');
+
+ noteAutosaveTimer=setTimeout(async()=>{
+  if(token!==noteAutosaveToken||!ND||ND.id!==noteId)return;
+
+  const title=$('#nt')?.value.trim()||'';
+  const content=$('#nc')?.value??'';
+  const subjectId=$('#noteSubject')?.value||'';
+
+  if(!title){
+   const el=$('#noteSaveStatus');
+   if(el)el.textContent=T('اكتب عنوانًا لتفعيل الحفظ التلقائي','Enter a title to enable autosave');
+   return;
+  }
+
+  if(title.length>500||content.length>MAX_NOTE_LENGTH){
+   const el=$('#noteSaveStatus');
+   if(el)el.textContent=T('تجاوزت الملاحظة الحد المسموح','Note exceeds the allowed limit');
+   return;
+  }
+
+  const index=S.notes.findIndex(n=>n.id===noteId);
+  const currentTotal=S.notes.reduce((a,n)=>a+n.content.length,0);
+  const projectedCount=S.notes.length+(index<0?1:0);
+  const projectedTotal=currentTotal-(index<0?0:S.notes[index].content.length)+content.length;
+
+  if(projectedCount>MAX_NOTES||projectedTotal>MAX_NOTE_CONTENT){
+   const el=$('#noteSaveStatus');
+   if(el)el.textContent=T('وصلت للحد الآمن للملاحظات','Safe notes limit reached');
+   return;
+  }
+
+  const note={
+   ...ND,
+   title,
+   content,
+   subjectId,
+   updatedAt:Date.now()
+  };
+
+  if(index<0)S.notes.push(note);
+  else S.notes[index]=note;
+
+  const ok=await save(false);
+
+  if(token!==noteAutosaveToken||!ND||ND.id!==noteId)return;
+
+  if(ok){
+   ND={...note};
+   const el=$('#noteSaveStatus');
+   if(el)el.textContent=T('✓ تم الحفظ تلقائيًا','✓ Automatically saved');
+  }else{
+   const el=$('#noteSaveStatus');
+   if(el)el.textContent=T('تعذر الحفظ — حاول مرة أخرى','Could not save — try again');
+  }
+ },800);
+}
 
 function openNoteSheet(){
  ND={
