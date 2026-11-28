@@ -1039,7 +1039,7 @@ if(index<0&&S.deadlines.length>=50000)
   $('#sh').hidden=1;
   render();
  }
-},nv:i=>{v=i;render()},nn:()=>openNoteSheet(), ne:i=>editNoteSheet(i), nclose:()=>{ND=null;$('#sh').hidden=1}, ndel:async()=>{
+},nv:i=>{v=i;render()},nn:()=>openNoteSheet(), ne:i=>editNoteSheet(i), nclose:async()=>{  if(!ND)return;   clearTimeout(noteAutosaveTimer);  noteAutosaveTimer=null;  const token=++noteAutosaveToken;   const title=$('#nt').value.trim();  const content=$('#nc').value;  const subjectId=$('#noteSubject').value;   const index=S.notes.findIndex(n=>n.id===ND.id);   if(!title){   if(content||index>=0){    toast(T('اكتب عنوان الملاحظة أولًا حتى لا تفقد التعديلات','Enter a note title first to protect your changes'));    return;   }    ND=null;   $('#sh').hidden=1;   return;  }   if(title.length>500||content.length>MAX_NOTE_LENGTH){   toast(T('الملاحظة أكبر من الحد المسموح','Note exceeds the allowed limit'));   return;  }   const currentTotal=S.notes.reduce((a,n)=>a+n.content.length,0);  const projectedCount=S.notes.length+(index<0?1:0);  const projectedTotal=currentTotal-(index<0?0:S.notes[index].content.length)+content.length;   if(projectedCount>MAX_NOTES||projectedTotal>MAX_NOTE_CONTENT){   toast(T('وصلت للحد الآمن للملاحظات','Safe notes limit reached'));   return;  }   const note={   ...ND,   title,   content,   subjectId,   updatedAt:Date.now()  };   if(index<0)S.notes.push(note);  else S.notes[index]=note;   const ok=await save(false);   if(ok&&token===noteAutosaveToken){   ND=null;   $('#sh').hidden=1;   render();  }else if(!ok){   toast(T('تعذر الحفظ؛ الملاحظة ما زالت مفتوحة','Save failed; the note remains open'));  } }, ndel:async()=>{
  clearTimeout(noteAutosaveTimer);
  noteAutosaveTimer=null;
  noteAutosaveToken++;
