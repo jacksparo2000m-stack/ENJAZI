@@ -629,7 +629,9 @@ function openNoteSheet(){
  <option value="">${T('بدون مادة','No subject')}</option>
  ${S.groups.flatMap(g=>g.it).map(i=>`<option value="${E(i.id)}">${E(i.n)}</option>`).join('')}
 </select>
-
+  <div id="noteSaveStatus" class="sub" style="margin-top:8px" aria-live="polite">
+ ${T('الحفظ التلقائي جاهز','Autosave is ready')}
+</div>
    <div class="two" style="margin-top:16px">
     <button class="btn o" data-a="nclose">
      ${T('إلغاء','Cancel')}
@@ -667,7 +669,9 @@ function editNoteSheet(id){
  <option value="">${T('بدون مادة','No subject')}</option>
  ${S.groups.flatMap(g=>g.it).map(i=>`<option value="${E(i.id)}" ${ND.subjectId===i.id?'selected':''}>${E(i.n)}</option>`).join('')}
 </select>
-
+ <div id="noteSaveStatus" class="sub" style="margin-top:8px" aria-live="polite">
+  ${T('الحفظ التلقائي جاهز','Autosave is ready')}
+ </div>
    <div class="two" style="margin-top:16px">
     <button class="btn o" data-a="nclose">
      ${T('إلغاء','Cancel')}
