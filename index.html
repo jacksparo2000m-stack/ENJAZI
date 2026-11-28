@@ -615,6 +615,17 @@ function editNoteSheet(id){
  $('#sh').hidden=0;
 } 
 
+ function noteDateTime(ts){
+ if(!ts)return T('لم تُفتح بعد','Not opened yet');
+ return new Date(ts).toLocaleString(loc(),{
+  day:'numeric',
+  month:'short',
+  year:'numeric',
+  hour:'2-digit',
+  minute:'2-digit'
+ });
+}
+ 
 function notesListView(){
  const allNotes=[...(S.notes||[])].sort((a,b)=>
  (b.lastOpenedAt||b.updatedAt||b.createdAt)-
@@ -635,7 +646,7 @@ function notesListView(){
    :`<div class="empty">📝<h2>${T('لسه مفيش ملاحظات','No notes yet')}</h2><p>${T('هنا هتقدر تنشئ ملاحظات مستقلة وتنظمها حسب موادك','Create independent notes and organize them by subject here')}</p></div>`;
  }
 
- return notes.map(n=>`<div class="card" data-a="ne" data-i="${E(n.id)}" style="cursor:pointer"><b>${E(n.title)}</b><div class="sub">${T('اضغط لفتح الملاحظة وتعديلها','Tap to open and edit')}</div></div>`).join('');
+ return notes.map(n=>`<div class="card" data-a="ne" data-i="${E(n.id)}" style="cursor:pointer">  <b>${E(n.title)}</b>  <div class="sub" style="margin-top:8px">   🕒 ${T('آخر فتح: ','Last opened: ')}${E(noteDateTime(n.lastOpenedAt))}  </div>  <div class="sub">   ✏️ ${T('آخر تعديل: ','Last edited: ')}${E(noteDateTime(n.updatedAt))}  </div> </div>`).join('');
 }
  
 function notesView(){
