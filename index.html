@@ -698,7 +698,8 @@ function openNoteSheet(){
 
    </div>`;
 
-  $('#sh').hidden=0;
+  $('#sh').classList.add('note-fullscreen');
+$('#sh').hidden=0;
 }
 
 function editNoteSheet(id){
@@ -742,7 +743,8 @@ function editNoteSheet(id){
 
      </div>`;
 
- $('#sh').hidden=0;
+ $('#sh').classList.add('note-fullscreen');
+$('#sh').hidden=0;
 } 
 
  function noteDateTime(ts){
@@ -1019,7 +1021,8 @@ const isDeadlineCompleted=deadline=>{
  });
 };
 
-const H={dlnew:()=>openDeadlineSheet(),dledit:i=>openDeadlineSheet(i),dlclose:()=>{DL=null;$('#sh').hidden=1},dldel:async()=>{  if(!DL)return;   const deadline=S.deadlines.find(d=>d.id===DL.id);  if(!deadline)return;   if(!confirm(T('هل أنت متأكد من حذف الموعد؟','Are you sure you want to delete this deadline?')))   return;   const index=S.deadlines.findIndex(d=>d.id===DL.id);  if(index<0)return;   S.deadlines.splice(index,1);   const ok=await save();   if(ok){   DL=null;   $('#sh').hidden=1;   render();  } },dlsave:async()=>{
+const H={dlnew:()=>openDeadlineSheet(),dledit:i=>openDeadlineSheet(i),dlclose:()=>{DL=null;$('#sh').hidden=1},dldel:async()=>{  if(!DL)return;   const deadline=S.deadlines.find(d=>d.id===DL.id);  if(!deadline)return;   if(!confirm(T('هل أنت متأكد من حذف الموعد؟','Are you sure you want to delete this deadline?')))   return;   const index=S.deadlines.findIndex(d=>d.id===DL.id);  if(index<0)return;   S.deadlines.splice(index,1);   const ok=await save();   if(ok){   DL=null;   $('#sh').classList.remove('note-fullscreen');
+$('#sh').hidden=1;   render();  } },dlsave:async()=>{
  const title=$('#dltitle').value.trim();
  const description=$('#dldesc').value;
  const dueDate=$('#dldate').value;
@@ -1091,15 +1094,19 @@ if(index<0&&S.deadlines.length>=50000)
 
  if(ok){
   DL=null;
-  $('#sh').hidden=1;
+  $('#sh').classList.remove('note-fullscreen');
+$('#sh').hidden=1;
   render();
  }
-},nv:i=>{v=i;render()},nn:()=>openNoteSheet(), ne:i=>editNoteSheet(i), nclose:async()=>{  if(!ND)return;   clearTimeout(noteAutosaveTimer);  noteAutosaveTimer=null;  const token=++noteAutosaveToken;   const title=$('#nt').value.trim();  const content=$('#nc').value;  const subjectId=$('#noteSubject').value;   const index=S.notes.findIndex(n=>n.id===ND.id);   if(!title){   if(content||index>=0){    toast(T('اكتب عنوان الملاحظة أولًا حتى لا تفقد التعديلات','Enter a note title first to protect your changes'));    return;   }    ND=null;   $('#sh').hidden=1;   return;  }   if(title.length>500||content.length>MAX_NOTE_LENGTH){   toast(T('الملاحظة أكبر من الحد المسموح','Note exceeds the allowed limit'));   return;  }   const currentTotal=S.notes.reduce((a,n)=>a+n.content.length,0);  const projectedCount=S.notes.length+(index<0?1:0);  const projectedTotal=currentTotal-(index<0?0:S.notes[index].content.length)+content.length;   if(projectedCount>MAX_NOTES||projectedTotal>MAX_NOTE_CONTENT){   toast(T('وصلت للحد الآمن للملاحظات','Safe notes limit reached'));   return;  }   const note={   ...ND,   title,   content,   subjectId,   updatedAt:Date.now()  };   if(index<0)S.notes.push(note);  else S.notes[index]=note;   const ok=await save(false);   if(ok&&token===noteAutosaveToken){   ND=null;   $('#sh').hidden=1;   render();  }else if(!ok){   toast(T('تعذر الحفظ؛ الملاحظة ما زالت مفتوحة','Save failed; the note remains open'));  } }, ndel:async()=>{
+},nv:i=>{v=i;render()},nn:()=>openNoteSheet(), ne:i=>editNoteSheet(i), nclose:async()=>{  if(!ND)return;   clearTimeout(noteAutosaveTimer);  noteAutosaveTimer=null;  const token=++noteAutosaveToken;   const title=$('#nt').value.trim();  const content=$('#nc').value;  const subjectId=$('#noteSubject').value;   const index=S.notes.findIndex(n=>n.id===ND.id);   if(!title){   if(content||index>=0){    toast(T('اكتب عنوان الملاحظة أولًا حتى لا تفقد التعديلات','Enter a note title first to protect your changes'));    return;   }    ND=null;   $('#sh').classList.remove('note-fullscreen');
+$('#sh').hidden=1;   return;  }   if(title.length>500||content.length>MAX_NOTE_LENGTH){   toast(T('الملاحظة أكبر من الحد المسموح','Note exceeds the allowed limit'));   return;  }   const currentTotal=S.notes.reduce((a,n)=>a+n.content.length,0);  const projectedCount=S.notes.length+(index<0?1:0);  const projectedTotal=currentTotal-(index<0?0:S.notes[index].content.length)+content.length;   if(projectedCount>MAX_NOTES||projectedTotal>MAX_NOTE_CONTENT){   toast(T('وصلت للحد الآمن للملاحظات','Safe notes limit reached'));   return;  }   const note={   ...ND,   title,   content,   subjectId,   updatedAt:Date.now()  };   if(index<0)S.notes.push(note);  else S.notes[index]=note;   const ok=await save(false);   if(ok&&token===noteAutosaveToken){   ND=null;   $('#sh').classList.remove('note-fullscreen');
+$('#sh').hidden=1;   render();  }else if(!ok){   toast(T('تعذر الحفظ؛ الملاحظة ما زالت مفتوحة','Save failed; the note remains open'));  } }, ndel:async()=>{
  clearTimeout(noteAutosaveTimer);
  noteAutosaveTimer=null;
  noteAutosaveToken++;
 
- if(!ND)return; const note=S.notes.find(n=>n.id===ND.id);  if(!note)return;   if(!confirm(T(   'هل أنت متأكد من حذف الملاحظة: ','Are you sure you want to delete the note: '  )+note.title+'؟'))return;   const index=S.notes.findIndex(n=>n.id===ND.id);  if(index<0)return;   S.notes.splice(index,1);   const ok=await save(false);  if(ok){   ND=null;   $('#sh').hidden=1;   render();  } }, nsave:async()=>{
+ if(!ND)return; const note=S.notes.find(n=>n.id===ND.id);  if(!note)return;   if(!confirm(T(   'هل أنت متأكد من حذف الملاحظة: ','Are you sure you want to delete the note: '  )+note.title+'؟'))return;   const index=S.notes.findIndex(n=>n.id===ND.id);  if(index<0)return;   S.notes.splice(index,1);   const ok=await save(false);  if(ok){   ND=null;   $('#sh').classList.remove('note-fullscreen');
+$('#sh').hidden=1;   render();  } }, nsave:async()=>{
  clearTimeout(noteAutosaveTimer);
  noteAutosaveTimer=null;
  noteAutosaveToken++;
@@ -1109,7 +1116,8 @@ if(index<0&&S.deadlines.length>=50000)
 
 if(index<0)S.notes.push(note);
 else S.notes[index]=note;
-const ok=await save();  if(ok){   ND=null;   $('#sh').hidden=1;   render();  } }, tb:i=>{f.tab=i;render()},fc:i=>{f.cat=i;render()},co:()=>{f.open=!f.open;$('#lst').innerHTML=lst()},add:()=>openSheet(),ed:i=>openSheet(i),
+const ok=await save();  if(ok){   ND=null;   $('#sh').classList.remove('note-fullscreen');
+$('#sh').hidden=1;   render();  } }, tb:i=>{f.tab=i;render()},fc:i=>{f.cat=i;render()},co:()=>{f.open=!f.open;$('#lst').innerHTML=lst()},add:()=>openSheet(),ed:i=>openSheet(i),
 tg:i=>{const x=S.tasks.find(a=>a.id===i);x.x=x.x?0:Date.now();lkd(x,x.x?1:-1);if(x.x&&x.rp&&x.d&&!S.tasks.some(a=>a.rf===x.id))S.tasks.push({...x,id:uid(),rf:x.id,x:0,fr:[],d:nd(x.d,x.rp),sub:(x.sub||[]).map(s=>({...s,x:0}))});up();pins()},
 del:i=>{if(confirm(T('حذف المهمة؟','Delete task?'))){const x=S.tasks.find(a=>a.id===i);if(x&&x.x)lkd(x,-1);unlinkTasksFromDeadlines([i]);S.tasks=S.tasks.filter(x=>x.id!==i);up();pins()}},
 clr:()=>{if(confirm(T('مسح كل المهام المنجزة؟','Clear all completed tasks?'))){const removedIds=S.tasks.filter(x=>x.x).map(x=>x.id);S.tasks.filter(x=>x.x).forEach(x=>lkd(x,-1));unlinkTasksFromDeadlines(removedIds);S.tasks=S.tasks.filter(x=>!x.x);up()}},
