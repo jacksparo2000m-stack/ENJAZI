@@ -78,6 +78,22 @@ nav button{flex:1;padding:10px;display:flex;flex-direction:column;align-items:ce
 .it{border-top:1px solid var(--bd);padding-top:8px;margin-top:8px}.ia{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.ia button{border:1px solid var(--bd);border-radius:10px;min-width:38px;padding:5px 10px}
 .lnk{color:var(--ac);margin-top:8px}.empty{text-align:center;color:var(--mu);padding:40px 10px}
 .sh{position:fixed;inset:0;background:#0008;display:flex;align-items:flex-end;z-index:20}.sh[hidden],.ts[hidden]{display:none}
+/* Full-screen note overlay */
+.sh.note-fullscreen{
+ background:var(--bg);
+ align-items:stretch;
+ justify-content:stretch;
+}
+
+.sh.note-fullscreen .note-bx{
+ width:100%;
+ max-width:none;
+ height:100%;
+ min-height:100%;
+ max-height:none;
+ margin:0;
+ border-radius:0;
+} 
 .bx{background:var(--bg);width:100%;max-width:640px;margin:auto;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px}.bx label{display:block;font-size:.8rem;color:var(--mu);margin-top:12px}
 .ts{position:fixed;top:12px;inset-inline:16px;background:var(--ac);color:#fff;padding:12px;border-radius:12px;z-index:30;text-align:center}
 .two{display:flex;gap:8px}.two>*{flex:1}
