@@ -24,6 +24,45 @@ h1{font-size:1.7rem}h2{font-size:1.1rem;flex:1}h3{font-size:.85rem;color:var(--m
  line-height:1.7;
  white-space:pre-wrap;
 }
+
+/* Full-screen writing workspace for notes only */
+.note-bx{
+ width:100%;
+ max-width:none;
+ height:100vh;
+ height:100dvh;
+ max-height:none;
+ margin:0;
+ border-radius:0;
+ display:flex;
+ flex-direction:column;
+ overflow:hidden;
+ padding:calc(14px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));
+}
+.note-bx h2,
+.note-bx label,
+.note-bx .in,
+.note-bx .two,
+.note-bx [data-a="ndel"],
+.note-bx #noteSaveStatus{
+ flex:0 0 auto;
+}
+.note-bx .note-editor{
+ flex:1 1 auto;
+ min-height:160px;
+ max-height:none;
+ resize:none;
+ overflow-y:auto;
+ line-height:1.9;
+ font-size:1.05rem;
+ padding:18px;
+ margin:8px 0;
+ border-radius:16px;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+}
+.note-bx .two{margin-top:10px!important}
+.note-bx [data-a="ndel"]{margin-top:8px!important}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:6px 0;scrollbar-width:none}.chip{white-space:nowrap;border:1px solid var(--bd);background:var(--s);border-radius:20px;padding:6px 14px}
 .chip.on,.tabs .on{background:var(--ac);color:#fff;border-color:var(--ac)}.tabs{display:flex;gap:4px;margin-top:6px}.tabs button{flex:1;padding:8px 2px;border-radius:10px;font-size:.85rem}
 .task{display:flex;gap:10px;align-items:flex-start;background:var(--s);border:1px solid var(--bd);border-radius:16px;padding:12px;margin:8px 0}
