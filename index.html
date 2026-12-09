@@ -5,9 +5,42 @@
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#0E7C86"><meta name="mobile-web-app-capable" content="yes">
 <style>
-:root{--bg:#F3F6F8;--s:#fff;--tx:#14202B;--mu:#6B7886;--ac:#0E7C86;--ac2:#DDF1F3;--bd:#DFE5EA;--hi:#E5484D;--me:#C58B00;--lo:#2FA36B}
-[data-th=dark]{--bg:#0E1419;--s:#17202A;--tx:#E8EEF3;--mu:#8D9BA8;--ac:#37B6C2;--ac2:#13343A;--bd:#263340}
-[data-th=sepia]{--bg:#F1E8D4;--s:#FAF4E5;--tx:#3A3224;--mu:#7D705A;--ac:#8A5A2B;--ac2:#EBDDBF;--bd:#DCCFB2}
+:root{
+ --bg:#F3F6F8;
+ --s:#fff;
+ --tx:#14202B;
+ --mu:#6B7886;
+ --ac:#0E7C86;
+ --ac2:#DDF1F3;
+ --bd:#DFE5EA;
+ --hi:#E5484D;
+ --me:#C58B00;
+ --lo:#2FA36B;
+ --note-paper:#FFFFFF;
+ --note-border:#D5DDE5;
+}
+[data-th=dark]{
+ --bg:#0E1419;
+ --s:#17202A;
+ --tx:#E8EEF3;
+ --mu:#8D9BA8;
+ --ac:#37B6C2;
+ --ac2:#13343A;
+ --bd:#263340;
+ --note-paper:#202D38;
+ --note-border:#405365;
+}
+[data-th=sepia]{
+ --bg:#F1E8D4;
+ --s:#FAF4E5;
+ --tx:#3A3224;
+ --mu:#7D705A;
+ --ac:#8A5A2B;
+ --ac2:#EBDDBF;
+ --bd:#DCCFB2;
+ --note-paper:#FAF4E5;
+ --note-border:#DCCFB2;
+}
 *{box-sizing:border-box;margin:0}html{font-size:16px}[data-fs=s]{font-size:14px}[data-fs=l]{font-size:19px}
 body{background:var(--bg);color:var(--tx);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;padding:env(safe-area-inset-top) 0 calc(88px + env(safe-area-inset-bottom))}
 main{max-width:640px;margin:auto;padding:16px}button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
@@ -62,10 +95,10 @@ h1{font-size:1.7rem}h2{font-size:1.1rem;flex:1}h3{font-size:.85rem;color:var(--m
  font-size:1.08rem;
  padding:22px 16px;
  margin:4px 0;
- border:0;
- border-radius:0;
- background:#fff;
- color:#242424;
+ border:1px solid var(--note-border);
+border-radius:0;
+background:var(--note-paper);
+color:var(--tx);
  box-shadow:none;
  outline:none;
  text-align:start;
