@@ -1363,7 +1363,74 @@ document.addEventListener('click',async e=>{const rb=e.target.closest('[data-rec
  if(a==='reset'&&BOOT_RAW!==null){if(!confirm('سيتم حفظ البيانات القديمة في مفتاح منفصل ثم بدء التطبيق ببيانات فارغة. هل أنت متأكد؟'))return;try{try{if(!vld(JSON.parse(BOOT_RAW)))await backupStore(BOOT_RAW,'recovery')}catch(backupError){console.warn('Raw recovery state is not eligible for validated snapshots:',backupError)}const backupKey=K+'_recovery_'+Date.now();localStorage.setItem(backupKey,BOOT_RAW);if(localStorage.getItem(backupKey)!==BOOT_RAW)throw new Error('Recovery backup verification failed');const fresh=DEFAULT_STATE();const freshRaw=JSON.stringify(fresh);await backupStore(freshRaw);  try{  localStorage.setItem(K,freshRaw);   if(localStorage.getItem(K)!==freshRaw)   throw new Error('Fresh state verification failed');  }catch(freshWriteError){  let rollbackError=null;   try{   localStorage.setItem(K,BOOT_RAW);    if(localStorage.getItem(K)!==BOOT_RAW)    throw new Error('Recovery rollback verification failed');   }catch(e){   rollbackError=e;  }   if(rollbackError){   throw new Error(    'Fresh state failed and previous data could not be restored. Raw recovery copy is saved under '+backupKey+    '. Fresh state error: '+(freshWriteError.message||freshWriteError)+    '. Rollback error: '+(rollbackError.message||rollbackError)   );  }   throw new Error(   'Fresh state failed; previous data was restored and verified: '+   (freshWriteError.message||freshWriteError)  ); }S=fresh;LAST_GOOD_RAW=freshRaw;RECOVERY=false;BOOT_ERROR='';BOOT_READ_FAILED=false;BOOT_RAW=freshRaw;BOOT_DATA=fresh;render();toast('تم حفظ نسخة البيانات القديمة وبدء التطبيق')}catch(x){alert('لم يتم بدء التطبيق؛ تعذر حفظ النسخة القديمة أو الحالة الجديدة: '+(x.message||x))}}
  return}
  if(RECOVERY)return;if(e.target.id==='sh')return H.cx();const b=e.target.closest('[data-a]');if(b&&H[b.dataset.a])H[b.dataset.a](b.dataset.i,b)});
-document.addEventListener('input',e=>{
+
+/* Automatically adapt the note editor to the Android keyboard */
+(()=>{
+ const overlay=$('#sh');
+ if(!overlay)return;
+
+ const viewport=window.visualViewport;
+ let baseline=0;
+
+ const reset=()=>{
+  const panel=overlay.querySelector('.note-bx');
+  if(panel)panel.classList.remove('keyboard-open');
+
+  baseline=0;
+  overlay.style.removeProperty('top');
+  overlay.style.removeProperty('height');
+  overlay.style.removeProperty('bottom');
+ };
+
+ const sync=()=>{
+  const panel=overlay.querySelector('.note-bx');
+  if(!panel||overlay.hidden||!baseline)return;
+
+  const visibleHeight=viewport?viewport.height:window.innerHeight;
+  const keyboardOpen=visibleHeight<baseline-100;
+
+  panel.classList.toggle('keyboard-open',keyboardOpen);
+
+  if(viewport&&keyboardOpen){
+   overlay.style.top=viewport.offsetTop+'px';
+   overlay.style.height=viewport.height+'px';
+   overlay.style.bottom='auto';
+  }else{
+   overlay.style.removeProperty('top');
+   overlay.style.removeProperty('height');
+   overlay.style.removeProperty('bottom');
+  }
+ };
+
+ document.addEventListener('focusin',e=>{
+  if(!e.target||e.target.id!=='nc')return;
+
+  baseline=Math.max(
+   window.innerHeight,
+   document.documentElement.clientHeight,
+   viewport?viewport.height:0
+  );
+
+  const panel=overlay.querySelector('.note-bx');
+  if(panel)panel.classList.add('keyboard-open');
+
+  sync();
+ });
+
+ document.addEventListener('focusout',e=>{
+  if(!e.target||e.target.id!=='nc')return;
+
+  setTimeout(()=>{
+   if(document.activeElement&&document.activeElement.id==='nc')return;
+   reset();
+  },0);
+ });
+
+ if(viewport)viewport.addEventListener('resize',sync);
+ window.addEventListener('resize',sync);
+})();
+
+ document.addEventListener('input',e=>{
  if(e.target.id==='q'){
   f.q=e.target.value.toLowerCase();
   $('#lst').innerHTML=lst();
