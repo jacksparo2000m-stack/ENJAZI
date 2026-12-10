@@ -80,6 +80,21 @@ h1{font-size:1.7rem}h2{font-size:1.1rem;flex:1}h3{font-size:.85rem;color:var(--m
 .note-bx #noteSaveStatus{
  flex:0 0 auto;
 }
+ /* Keyboard-aware note writing mode */
+.note-bx.keyboard-open > label,
+.note-bx.keyboard-open > #nt,
+.note-bx.keyboard-open > #noteSubject,
+.note-bx.keyboard-open > #noteSaveStatus,
+.note-bx.keyboard-open > .two,
+.note-bx.keyboard-open > [data-a="ndel"]{
+ display:none!important;
+}
+
+.note-bx.keyboard-open > .note-editor{
+ flex:1 1 auto;
+ min-height:0;
+ margin:0;
+}
 
 
 .note-bx .note-editor{
